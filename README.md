@@ -2,8 +2,7 @@
 
 ## Introduction
 
-An AI-powered system that automates dental insurance verification processes, capable of handling real-time conversations, accent variations, and data extraction. The system reduces verification time from 
-14 minutes to near real-time processing while helping prevent claim denials.
+An AI-powered system that automates dental insurance verification processes, capable of handling real-time conversations, accent variations, and data extraction. The system cuts verification time by about 10 minutes per transaction while helping prevent claim denials.
 
 ## Quicklinks
 
@@ -13,8 +12,7 @@ An AI-powered system that automates dental insurance verification processes, cap
 
 The healthcare industry faces significant verification challenges:
 
-* Insurance denials are increasing for 70% of providers, with 27% of denials related to registration and eligibility issues. The system addresses these challenges by automating verification,
-  potentially saving the industry $12.8 billion.
+* Insurance denials are increasing for 70% of providers, with 27% of denials related to registration and eligibility issues.
 
 * Current industry statistics show concerning trends:
   * 90% of claim denials are preventable, yet denial rates average 8-10%
@@ -239,7 +237,7 @@ Best Practices 🔒
 
 ### Operational Improvements
 
-* Verification time reduction from 14 minutes to near real-time
+* Verification time reduced by about 10 minutes per transaction
 * Daily manual task reduction of 4-6 hours
 * Increased accuracy through automated validation
 * 24/7 verification capabilities
@@ -261,9 +259,7 @@ Best Practices 🔒
 
 ## Benefits Summary
 
-* Industry savings potential: $12.8 billion
-* Verification time reduction: 14 minutes per transaction
-* Denial prevention rate: up to 90%
+* Verification time reduction: about 10 minutes per transaction
 * Operational efficiency improvement: 4-6 hours daily
 * 24/7 verification capability
 
