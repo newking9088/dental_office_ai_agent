@@ -1,4 +1,3 @@
-import os
 import numpy as np
 import json
 import warnings
@@ -16,11 +15,10 @@ from utils import (
     enhance_accent_handling,
     handle_confirmation
 )
-from llm import initialize_llm
 from stt import initialize_enhanced_recognition, listen_for_speech
 from tts import initialize_tts, handle_speech_output
 from verification import InsuranceVerification
-from flow import ConversationFlowManager, verify_patient
+from flow import ConversationFlowManager
 
 
 def main():
@@ -35,8 +33,7 @@ def main():
         faiss_index, correction_df = initialize_correction_system()
         
         if faiss_index is None or correction_df is None:
-            print("Could not initialize correction system")
-            return
+            print("Continuing without corrections for misheard phrases")
 
         tts = initialize_tts()
         recognizer = initialize_enhanced_recognition()

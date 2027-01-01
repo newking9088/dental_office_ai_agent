@@ -1,9 +1,6 @@
 import speech_recognition as sr
-import whisper
 import numpy as np
 from scipy import signal
-import simpleaudio as sa
-import time
 
 def initialize_enhanced_recognition():
     recognizer = sr.Recognizer()

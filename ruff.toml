@@ -1,0 +1,4 @@
+extend-exclude = ["*.ipynb"]
+
+[lint]
+select = ["E9", "F"]

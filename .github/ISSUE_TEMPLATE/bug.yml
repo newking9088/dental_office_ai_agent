@@ -1,0 +1,48 @@
+name: Bug report
+description: Something does not work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use made-up patients, members, and insurers only. Report security problems through the Security tab, not here. Ask questions in [Discussions](../discussions).
+  - type: textarea
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps to reproduce
+      description: The shortest commands or code that show the problem.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version
+      description: A release number or a commit.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Conversation
+        - Speech
+        - Corrections
+        - Data extraction
+        - CI or docs
+  - type: textarea
+    attributes:
+      label: Error output
+      description: The full message and stack trace. Remove keys and personal data first.
+      render: text
+  - type: textarea
+    attributes:
+      label: Environment
+      description: Operating system, Python version, and microphone.
+  - type: textarea
+    attributes:
+      label: Related issues and pull requests

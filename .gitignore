@@ -1,2 +1,13 @@
 .venv/
-.env/
+venv/
+myenv/
+.env
+__pycache__/
+.ruff_cache/
+verification_results.json
+
+# Local assistant files
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.mcp.json

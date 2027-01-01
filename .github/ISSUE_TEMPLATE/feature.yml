@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest an improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use made-up patients, members, and insurers only. Ask questions in [Discussions](../discussions).
+  - type: textarea
+    attributes:
+      label: Problem
+      description: Who is affected, and how.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      description: A test, a measurement, or a behavior you can check.
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Conversation
+        - Speech
+        - Corrections
+        - Data extraction
+        - CI or docs
+  - type: textarea
+    attributes:
+      label: Proposal
+  - type: textarea
+    attributes:
+      label: Additional context
+      description: Links, examples, or related issues.

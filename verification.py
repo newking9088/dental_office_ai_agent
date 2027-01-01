@@ -1,6 +1,25 @@
+import ast
+import json
+import re
 from datetime import datetime
 from llm import initialize_llm
 from typing import Optional
+
+
+def parse_frequencies(text: str) -> Optional[dict]:
+    """Read {service: frequency} from a model answer. The answer is data and is never run."""
+    text = re.sub(r"^```\w*\s*|\s*```$", "", text.strip())
+    for read in (json.loads, ast.literal_eval):
+        try:
+            value = read(text)
+        except (ValueError, SyntaxError, TypeError, MemoryError, RecursionError):
+            continue
+        if isinstance(value, dict) and all(
+            isinstance(item, str) for pair in value.items() for item in pair
+        ):
+            return value
+    return None
+
 
 class InsuranceVerification:
     def __init__(self, office_name, patient_data):
@@ -66,7 +85,7 @@ class InsuranceVerification:
 
     def extract_status(self, response: str, question: str) -> Optional[str]:
         """Extract insurance status from response"""
-        print(f"\nDEBUG - Status Extraction:")
+        print("\nDEBUG - Status Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
         
@@ -83,7 +102,8 @@ class InsuranceVerification:
             Q. "What is the patient's current eligibility status?" A: "The patient is currently active and eligible for benefits." -> "Active"
             Q. "What is the patient's current eligibility status?" A: "The patient's coverage is active and verified." -> "Active"
             Q. "What is the patient's current eligibility status?" A: "Yes, the patient is eligible and the coverage is in force." -> "Active"
-            Q. "What is the patient's current eligibility status?" A: "The patient is eligible with active coverage status." -> "Inactive"
+            Q. "What is the patient's current eligibility status?" A: "The patient is eligible with active coverage status." -> "Active"
+            Q. "What is the patient's current eligibility status?" A: "The policy was terminated in June." -> "Inactive"
             """
             
             llm_response = self.chat.send_message({"text": prompt})
@@ -101,7 +121,7 @@ class InsuranceVerification:
 
     def extract_date(self, response: str, question: str) -> Optional[str]:
         """Extract date in MM/DD/YYYY format from the response given a specific question."""
-        print(f"\nDEBUG - Date Extraction:")
+        print("\nDEBUG - Date Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -148,7 +168,7 @@ class InsuranceVerification:
 
     def extract_amount(self, response: str, question: str) -> Optional[float]:
         """Extract monetary amount from response"""
-        print(f"\nDEBUG - Amount Extraction:")
+        print("\nDEBUG - Amount Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
         
@@ -183,7 +203,7 @@ class InsuranceVerification:
 
     def extract_percentage(self, response: str, question: str) -> Optional[int]:
         """Extract percentage from the response given a specific question."""
-        print(f"\nDEBUG - Percentage Extraction:")
+        print("\nDEBUG - Percentage Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -226,7 +246,7 @@ class InsuranceVerification:
 
     def extract_plan_type(self, response: str, question: str) -> Optional[str]:
         """Extract insurance plan type from the response given a specific question."""
-        print(f"\nDEBUG - Plan Type Extraction:")
+        print("\nDEBUG - Plan Type Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -261,7 +281,7 @@ class InsuranceVerification:
 
     def extract_group_number(self, response: str, question: str) -> Optional[str]:
         """Extract group number from the response given a specific question."""
-        print(f"\nDEBUG - Group Number Extraction:")
+        print("\nDEBUG - Group Number Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -296,7 +316,7 @@ class InsuranceVerification:
 
     def extract_period(self, response: str, question: str) -> Optional[str]:
         """Extract benefit or waiting period from the response given a specific question."""
-        print(f"\nDEBUG - Period Extraction:")
+        print("\nDEBUG - Period Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -331,7 +351,7 @@ class InsuranceVerification:
 
     def extract_frequency(self, response: str, question: str) -> Optional[dict]:
         """Extract frequency limitations from the response given a specific question."""
-        print(f"\nDEBUG - Frequency Extraction:")
+        print("\nDEBUG - Frequency Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 
@@ -358,20 +378,15 @@ class InsuranceVerification:
             if result == 'None':
                 return {"Original Response": response}
             
-            try:
-                # Convert the string representation of a dictionary to an actual dictionary
-                frequency_dict = eval(result)
-                return frequency_dict
-            except (SyntaxError, ValueError):
-                return {"Original Response": response}
+            return parse_frequencies(result) or {"Original Response": response}
 
         except Exception as e:
             print(f"Error extracting frequency: {str(e)}")
             return {"Original Response": response}
 
-    def extract_boolean(self, question: str, response: str) -> Optional[bool]:
+    def extract_boolean(self, response: str, question: str) -> Optional[bool]:
         """Extract yes/no answer from the response given a specific question."""
-        print(f"\nDEBUG - Boolean Extraction:")
+        print("\nDEBUG - Boolean Extraction:")
         print(f"Question: '{question}'")
         print(f"Response: '{response}'")
 

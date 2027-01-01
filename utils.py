@@ -1,3 +1,4 @@
+import os
 import random
 from datetime import datetime, timedelta
 import re
@@ -66,6 +67,10 @@ def get_verification_summary(verification):
     return summary
 
 def initialize_correction_system():
+    """Load phrases that are often misheard. Without the file, the agent runs without corrections."""
+    if not os.path.exists("correction_lookup.csv"):
+        print("No correction_lookup.csv found")
+        return None, None
     try:
         df = pd.read_csv("./correction_lookup.csv")
         embeddings = HuggingFaceInstructEmbeddings(
@@ -143,7 +148,7 @@ def validate_input_context(text: str, verification, faiss_index=None, correction
         verification_asked = hasattr(verify_patient, 'verification_asked')
         current_context = "insurance verification" if verification_started else "patient information"
         
-        print(f"\nDEBUG - Validation:")
+        print("\nDEBUG - Validation:")
         print(f"Input text: '{text}'")
         print(f"Verification started: {verification_started}")
         print(f"Current context: {current_context}")
@@ -237,6 +242,9 @@ def enhance_accent_handling(text, faiss_index, correction_df, verification, curr
         
     cleaned_text = text.lower().replace('?', '').replace('please', '').strip()
     
+    if faiss_index is None or correction_df is None:
+        return {'original': text, 'corrected': text, 'needs_confirmation': False}
+
     # Try FAISS correction
     correction, confidence = find_similar_terms(cleaned_text, faiss_index, correction_df, current_context)
     

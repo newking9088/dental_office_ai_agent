@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels its older run. Other runs all finish.
+concurrency:
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - run: uvx ruff@0.14.0 check .
+      - run: uv run --no-project --python 3.10 python -m unittest discover -s tests
+
+  workflows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint
+        run: |
+          image=$(awk '$1 == "FROM" && $4 == "actionlint" {print $2}' .github/scanners/Dockerfile)
+          docker run --rm -v "$PWD:/repo:ro" -w /repo "$image" -color
+
+  # Branch protection requires a check with this exact name.
+  test:
+    needs: [checks, workflows]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "$CHECKS" = success && test "$WORKFLOWS" = success
+        env:
+          CHECKS: ${{ needs.checks.result }}
+          WORKFLOWS: ${{ needs.workflows.result }}

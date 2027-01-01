@@ -1,0 +1,63 @@
+name: Security scans
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # A pull request and a push scan their own commits. A scheduled or manual run
+  # scans the whole history.
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          image=$(awk '$1 == "FROM" && $4 == "gitleaks" {print $2}' .github/scanners/Dockerfile)
+          args=(git /repo --redact --verbose)
+          if [[ "$EVENT" == pull_request || "$EVENT" == push ]]; then
+            # A push that replaced history has no usable base: scan everything.
+            if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+              args+=("--log-opts=$BASE..$HEAD")
+            fi
+          fi
+          docker run --rm -v "$PWD:/repo:ro" "$image" "${args[@]}"
+
+  # Reports high and critical findings without failing. SECURITY.md says how
+  # they are handled.
+  dependencies:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Trivy
+        shell: bash
+        run: |
+          image=$(awk '$1 == "FROM" && $4 == "trivy" {print $2}' .github/scanners/Dockerfile)
+          args=(fs --scanners vuln --include-dev-deps --severity "HIGH,CRITICAL")
+          if [[ -f .trivyignore.yaml ]]; then
+            args+=(--ignorefile /repo/.trivyignore.yaml)
+          fi
+          docker run --rm -v "$PWD:/repo:ro" "$image" "${args[@]}" /repo | tee trivy.txt
+          { echo '```'; cat trivy.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

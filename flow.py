@@ -172,7 +172,7 @@ class ConversationFlowManager:
             return False
             
     def process_response(self, text, verification):
-        print(f"\n=== DEBUG - Process Response Start ===")
+        print("\n=== DEBUG - Process Response Start ===")
         print(f"Input text: '{text}'")
         print(f"Current phase: {'Patient Info' if self.is_patient_info_phase else 'Insurance Verification'}")
 
@@ -180,7 +180,7 @@ class ConversationFlowManager:
             if hasattr(verify_patient, 'verification_asked'):
                 print("Checking verification consent")
                 question = "Would you mind verifying patient insurance coverage?"
-                consent = verification.extract_boolean(question, text)
+                consent = verification.extract_boolean(text, question)
                 print(f"Consent: {consent}")
                 
                 if consent:
