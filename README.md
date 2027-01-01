@@ -1,85 +1,87 @@
 # Dental insurance verification agent
 
-Before a visit, a dental office calls the insurer to ask what the patient's plan covers. This prototype holds that conversation by voice: it answers questions about the patient, asks for 17 coverage details, and writes down the answers as structured data.
+Before a visit, a dental office calls the insurer to ask what the patient's plan covers. This prototype holds that conversation. It identifies the patient, asks 17 questions, and writes down the answers as checked data, with a list of anything still missing.
 
-It runs on one computer with a microphone and speakers, and uses made-up patients. It has never called an insurer.
+It uses made-up patients. It has never called an insurer.
 
-## How it works
+![The insurer's words are corrected, read, and checked before code saves a value and picks the next question](docs/diagrams/architecture.svg)
 
-![Speech recognition, conversation, and verification parts of the agent](ai_agent_architecture.png)
+## Run it
 
-The diagram shows the original design. This is what the code does:
+You need [uv](https://docs.astral.sh/uv/). You do not need a microphone, a model, or a key.
 
-1. **Listen.** Whisper turns speech into text on the local computer.
-2. **Correct.** If you supply a list of often misheard phrases, the agent looks for a close match with FAISS.
-3. **Decide what comes next.** Code, not the model, holds the order of questions: eligibility, benefits, coverage, then limitations. It moves on only when the current field has a value.
-4. **Extract.** Gemini reads each answer and returns one value. Code rejects a percentage outside 0 to 100, an amount that is not a number, and a date that is not in date form.
-5. **Speak.** Coqui TTS reads the next question aloud. Member numbers are read digit by digit.
+```bash
+git clone https://github.com/newking9088/dental_office_ai_agent.git
+cd dental_office_ai_agent
+uv run dental-agent
+```
+
+A scripted insurer answers the questions. Part of the call:
+
+```text
+Agent:   What type of plan does the patient have?
+Insurer: It's a pee pee oh plan.
+         [corrected 'pee pee oh' to 'PPO']
+         [saved eligibility.plan_type = PPO]
+...
+Agent:   How much of the annual maximum is left?
+Insurer: They have $2,000 left.
+Agent:   I have $1,500 for the annual maximum, so $2,000 looks too high. How much of the annual maximum is left?
+Insurer: Sorry, $1,200 is left.
+         [saved benefits.remaining_maximum = $1,200]
+```
+
+The script leaves one question unanswered, so the record ends with 16 of 17 fields and one follow-up. It is saved to `results/record.json`.
+
+### Play the insurer yourself
+
+| To | Run |
+|---|---|
+| Type the answers | `uv run dental-agent --type` |
+| Speak the answers | `uv run --extra voice dental-agent --voice` |
+| Read answers with Gemini | `uv run --extra gemini --env-file .env dental-agent --gemini --type` |
+
+Ask for the member number and the date of birth, then offer to help.
+
+- **Voice** downloads about 300 MB of packages and a 150 MB speech model on first use. On Linux, first run `sudo apt-get install libportaudio2 espeak-ng`.
+- **Gemini** needs a [Google API key](https://aistudio.google.com/apikey). Copy `.env.example` to `.env` and put the key there. Google charges for use above its free limits. To use another model, set `GEMINI_MODEL`.
+
+## What it collects
 
 | Category | Fields |
 |---|---|
 | Eligibility | status, effective date, plan type |
 | Benefits | annual maximum, remaining maximum, deductible, deductible met, benefit period |
 | Coverage | preventive, basic, major, periodontics, endodontics |
-| Limitations | waiting period, frequency, missing tooth clause, pre-authorization |
+| Limitations | waiting periods, frequency, missing tooth clause, pre-authorization |
+
+## How well it reads answers
+
+`uv run dental-agent-evaluate` reads 74 made-up answers and compares each with the value a person would write down.
+
+| Reader | Correct | Wrong value saved | Asked again, though the answer was there |
+|---|---|---|---|
+| Offline stand-in | 61 of 74 | 2 | 11 |
+| Gemini | Not measured yet ([#5](../../issues/5)) | | |
+
+The stand-in misses answers such as "We pay half." Its patterns were written with most of these answers in view, so treat its score as an upper bound. To measure Gemini, add `--extra gemini --env-file .env` before the command and `--gemini` after it.
 
 ## Limits
 
-- **The model needs replacing.** The code calls `gemini-1.5-flash-8b` through a library that Google no longer maintains. Until both are updated, a full conversation may not run.
-- **No phone line.** The agent uses the local microphone. It does not place or receive calls.
-- **No accuracy figures.** How often each field is read correctly has not been measured.
-- **No database.** If you say "quit", results are saved to `verification_results.json`. A completed conversation is only printed.
-- **You can't interrupt it.** The check for someone speaking over the agent does not work.
-- **Not ready for real patients.** The agent prints every answer to the screen, sends answers to Google, and has no access control or audit log.
+- **Gemini has not been run with this version.** The request is tested with a stand-in for Google's client, not against the service.
+- **Voice was tested without a microphone.** A synthetic voice spoke the scripted answers, and the record matched the text demo. Real voices, accents, and noise are not tested.
+- **No phone line, and you can't interrupt it.** See issues [#11](../../issues/11) and [#12](../../issues/12).
+- **Not ready for real patients.** There is no access control, audit log, or agreement that covers patient data.
 
-The [open issues](../../issues) track the first and third.
+## Learn more
 
-## Run it
+- [Architecture](docs/architecture.md): the parts, the checks, and where data goes
+- [Decision records](docs/decisions/README.md): why code holds the conversation, and other choices
+- [How I run this repository](docs/how-i-work.md), [Releasing](docs/releasing.md), and the [project board](https://github.com/users/newking9088/projects/4)
+- [Contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md)
 
-You need Python 3.10, a microphone, speakers, and a [Google API key](https://aistudio.google.com/apikey). The speech models are downloaded on first use.
-
-On Ubuntu or Debian, install the audio libraries first with `sudo apt-get install python3-pyaudio portaudio19-dev`. On macOS, use `brew install portaudio`.
-
-```bash
-git clone https://github.com/newking9088/dental_office_ai_agent.git
-cd dental_office_ai_agent
-python3.10 -m venv .venv
-source .venv/bin/activate    # on Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-```
-
-Copy `api_key_example.env` to `.env`, put your key in it, and start the agent:
-
-```bash
-python main.py
-```
-
-You play the insurer. Ask for the patient's name, date of birth, and member number, then offer to help.
-
-To correct misheard phrases, add a `correction_lookup.csv` with the columns `misheard`, `correction`, and `context`. The context is `patient information` or `insurance verification`. Without the file, the agent runs without corrections.
-
-## Test it
-
-The tests use a stand-in for the model, so they need no microphone, model, or key:
-
-```bash
-uv run --no-project --python 3.10 python -m unittest discover -s tests
-```
-
-## Files
-
-| Path | What it is |
-|---|---|
-| `main.py` | The conversation loop |
-| `flow.py` | The order of questions |
-| `verification.py` | One extraction function for each kind of answer |
-| `stt.py`, `tts.py`, `llm.py` | Speech in, speech out, and the model |
-| `utils.py` | Made-up patients, corrections, and the summary |
-| `insurance_qa_sample.json` | Sample questions and answers |
-| `dental_ai_notebook.ipynb` | Early experiments |
+`notebooks/early_experiments.ipynb` holds the first experiments with speech, search, and extraction. It uses older libraries and is kept as a record.
 
 ## Acknowledgment
 
 Built in collaboration with [GoDental.ai](https://www.godental.ai/) and shared with their permission. Thanks to Cole Ingraham and Vivian Zhang for their guidance.
-
-To propose a change, see [CONTRIBUTING.md](CONTRIBUTING.md).

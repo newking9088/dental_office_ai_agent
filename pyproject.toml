@@ -1,0 +1,37 @@
+[project]
+name = "dental-agent"
+version = "0.1.0"
+description = "Holds an insurance verification conversation and turns the answers into checked fields"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+dependencies = []
+
+[project.optional-dependencies]
+gemini = ["google-genai>=3.12,<4"]
+voice = [
+    "faster-whisper>=1.1",
+    "numpy>=2",
+    "pyttsx3>=2.98",
+    "sounddevice>=0.5",
+]
+
+[project.scripts]
+dental-agent = "dental_agent.cli:main"
+dental-agent-evaluate = "dental_agent.evaluate:main"
+
+[dependency-groups]
+dev = ["ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["*.ipynb"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+"docs/scripts/*.py" = ["E501"]

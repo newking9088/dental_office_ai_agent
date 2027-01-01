@@ -16,7 +16,8 @@ Use only made-up patients, members, and insurers, in code, issues, tests, and re
 3. Create a short-lived branch from the current `main`, named with the issue number and a short name, such as `12-read-dates`.
 4. Open a draft [pull request](../../pulls) and fill in the template.
 5. When [CI](../../actions) passes and you have reviewed your own diff, mark it ready for review.
-6. A maintainer reviews it and merges it, and the branch is deleted.
+6. A maintainer reviews it and merges it, and the branch is deleted. See [How I run this repository](docs/how-i-work.md).
+7. Changes reach users in a [release](../../releases). See [Releasing](docs/releasing.md).
 
 ## Link a pull request to its issue
 
@@ -26,19 +27,23 @@ Use only made-up patients, members, and insurers, in code, issues, tests, and re
 
 ## Set up
 
-You need [uv](https://docs.astral.sh/uv/). To run the same checks as CI, which need no microphone, model, or API key:
+You need [uv](https://docs.astral.sh/uv/) and Python 3.11 to 3.13. To run the same checks as CI, which need no microphone, model, or API key:
 
 ```bash
-uvx ruff check .
-uv run --no-project --python 3.10 python -m unittest discover -s tests
+uv sync --locked
+uv run ruff check .
+uv run ruff format --check .
+uv run python -m unittest discover -s tests
+uv run dental-agent
 ```
-
-To run the agent itself, follow the [README](README.md).
 
 ## What a good change includes
 
 - One self-contained change, small enough to review in one sitting.
 - A test that fails without the change.
+- New results in the README, if you change a reader or `answers.json`.
+- For a diagram, a change in `docs/scripts/draw_diagrams.py`, then `python docs/scripts/draw_diagrams.py`.
+- Updated docs, and a [decision record](docs/decisions/README.md) if you change how the project is designed.
 - A line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md), if someone using the project would notice.
 - A short commit message that starts with a verb, such as `Read spoken dates`.
 

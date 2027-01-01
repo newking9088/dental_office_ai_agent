@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 420" width="880" height="420" role="img" aria-labelledby="t d" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif">
+<title id="t">The three parts of a call</title><desc id="d">The agent identifies the patient, asks 17 questions in four groups, and ends with a record. After three unclear answers it moves on.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6e7781"/></marker></defs>
+<rect x=".5" y=".5" width="879" height="419" rx="10" fill="#ffffff" stroke="#d1d9e0"/>
+<rect x="40" y="30" width="230" height="110" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="155.0" y="61.5" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">1. Identify</text>
+<text x="155.0" y="81.5" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">give the name, birth date,</text>
+<text x="155.0" y="101.5" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">and member number,</text>
+<text x="155.0" y="121.5" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">only when asked</text>
+<rect x="325" y="30" width="230" height="110" rx="8" fill="#ddf4ff" stroke="#0969da" stroke-width="1.5"/>
+<text x="440.0" y="71.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">2. Ask</text>
+<text x="440.0" y="91.0" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">17 questions</text>
+<text x="440.0" y="111.0" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">in four groups</text>
+<rect x="610" y="30" width="230" height="110" rx="8" fill="#fff8c5" stroke="#9a6700" stroke-width="1.5"/>
+<text x="725.0" y="71.0" font-size="16" font-weight="600" fill="#1f2328" text-anchor="middle">3. Finish</text>
+<text x="725.0" y="91.0" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">say goodbye and</text>
+<text x="725.0" y="111.0" font-size="14" font-weight="400" fill="#59636e" text-anchor="middle">write the record</text>
+<polyline points="270,85 323,85" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+<polyline points="555,85 608,85" fill="none" stroke="#6e7781" stroke-width="1.5" marker-end="url(#arrow)"/>
+<text x="40" y="186" font-size="16" font-weight="600" fill="#1f2328" text-anchor="start">What the agent does with an answer in part 2</text>
+<text x="40" y="218" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">A clear value</text>
+<text x="430" y="218" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Saves it and asks the next question</text>
+<path d="M40 231H840" stroke="#d1d9e0"/>
+<text x="40" y="256" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">Unclear, or it clashes with a saved value</text>
+<text x="430" y="256" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Asks again, up to three tries in all</text>
+<path d="M40 269H840" stroke="#d1d9e0"/>
+<text x="40" y="294" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">“I don&#x27;t have that”</text>
+<text x="430" y="294" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Lists the field for follow-up and moves on</text>
+<path d="M40 307H840" stroke="#d1d9e0"/>
+<text x="40" y="332" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">“Please hold”</text>
+<text x="430" y="332" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Waits, without using up a try</text>
+<path d="M40 345H840" stroke="#d1d9e0"/>
+<text x="40" y="370" font-size="15" font-weight="400" fill="#1f2328" text-anchor="start">“What was the member number?”</text>
+<text x="430" y="370" font-size="15" font-weight="400" fill="#59636e" text-anchor="start">Answers, then repeats its question</text>
+</svg>

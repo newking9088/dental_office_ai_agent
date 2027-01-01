@@ -9,6 +9,14 @@ updates:
       actions:
         patterns: ["*"]
 
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      python:
+        patterns: ["*"]
+
   - package-ecosystem: docker
     directory: /.github/scanners
     schedule:
